@@ -1,0 +1,46 @@
+{
+  "app": { "tagline": "Everything is public. Share your experience." },
+  "nav": {
+    "home": "Home", "restaurants": "Restaurants", "vendors": "Online vendors",
+    "complaints": "Complaints", "rankings": "Rankings", "search": "Search",
+    "login": "Log in", "register": "Free sign-up", "account": "My account",
+    "logout": "Log out", "moderation": "Moderation", "admin": "Administration", "pro": "Pro area",
+    "fileComplaint": "File a complaint"
+  },
+  "home": {
+    "heroTitle": "Restaurants and online sellers in Tunisia — you have a voice",
+    "heroSubtitle": "Browse and file public complaints about Tunisian restaurants and online purchases. Everything is visible, even without an account.",
+    "searchPlaceholder": "A restaurant, a seller, a product…",
+    "viewComplaints": "See public complaints",
+    "statsComplaints": "Public complaints",
+    "statsRestaurants": "Listed restaurants",
+    "statsGovernorates": "Governorates covered",
+    "statsUsers": "User accounts",
+    "latestComplaints": "Latest published complaints",
+    "topRestaurants": "Top-rated restaurants",
+    "allRankings": "All rankings",
+    "noComplaintsYet": "No published complaint yet — be the first to file yours.",
+    "backendDown": "Backend unreachable for now.",
+    "backendDownDetail": "The Spring Boot API is not running yet (see docs/03-backend-module1.md). The front end will connect as soon as the backend is up."
+  },
+  "restaurants": {
+    "title": "Restaurants in Tunisia",
+    "subtitle": "Average ratings computed from published complaints. Everything is visible without an account.",
+    "addMine": "Add my restaurant (pro)"
+  },
+  "vendors": {
+    "title": "Online vendors in Tunisia",
+    "subtitle": "Websites, Facebook, Instagram, TikTok, WhatsApp, physical shops — ratings computed from published complaints.",
+    "addMine": "Add my shop (pro)"
+  },
+  "complaints": {
+    "title": "Public complaints",
+    "subtitle": "Only published (moderated) complaints — restaurants and online purchases."
+  },
+  "rankings": { "title": "Rankings" },
+  "searchPage": { "title": "Universal search" },
+  "common": {
+    "loading": "Loading…", "search": "Search", "cancel": "Cancel",
+    "backendDown": "Backend unreachable — start the Spring Boot API and try again."
+  }
+}

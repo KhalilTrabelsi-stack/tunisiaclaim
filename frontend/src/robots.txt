@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# Espace connecté et administration : pas d'indexation
+Disallow: /account
+Disallow: /admin
+Disallow: /vendor-dashboard
+Disallow: /auth/
+
+Sitemap: /sitemap.xml

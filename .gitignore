@@ -1,0 +1,19 @@
+# Secrets — jamais commiter
+.env
+.env.cloud
+
+# Backend
+backend/target/
+backend/*.log
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/build.log
+frontend/*.log
+
+# Divers
+.DS_Store
+.idea/
+.vscode/
+*.iml

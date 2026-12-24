@@ -1,0 +1,46 @@
+{
+  "app": { "tagline": "Tout est public. Dites ce que vous avez vécu." },
+  "nav": {
+    "home": "Accueil", "restaurants": "Restaurants", "vendors": "Vendeurs en ligne",
+    "complaints": "Réclamations", "rankings": "Classements", "search": "Rechercher",
+    "login": "Connexion", "register": "Inscription gratuite", "account": "Mon compte",
+    "logout": "Déconnexion", "moderation": "Modération", "admin": "Administration", "pro": "Espace pro",
+    "fileComplaint": "Déposer une réclamation"
+  },
+  "home": {
+    "heroTitle": "Hôpitaux, restaurants, vendeurs… la Tunisie vous écoute",
+    "heroSubtitle": "Consultez et déposez des réclamations publiques sur les restaurants et les achats en ligne tunisiens. Même sans compte, tout est visible.",
+    "searchPlaceholder": "Un restaurant, un vendeur, un produit…",
+    "viewComplaints": "Voir les réclamations publiques",
+    "statsComplaints": "Réclamations publiques",
+    "statsRestaurants": "Restaurants référencés",
+    "statsGovernorates": "Gouvernorats couverts",
+    "statsUsers": "Comptes utilisateurs",
+    "latestComplaints": "Dernières réclamations publiées",
+    "topRestaurants": "Meilleurs restaurants notés",
+    "allRankings": "Tous les classements",
+    "noComplaintsYet": "Aucune réclamation publiée pour le moment — sois le premier à déposer la tienne.",
+    "backendDown": "Backend injoignable pour le moment.",
+    "backendDownDetail": "L'API Spring Boot n'est pas démarrée (voir docs/03-backend-module1.md). Le front est prêt à se connecter dès que le backend tourne."
+  },
+  "restaurants": {
+    "title": "Restaurants en Tunisie",
+    "subtitle": "Notes moyennes calculées à partir des réclamations publiées. Tout est visible, sans compte.",
+    "addMine": "Ajouter mon restaurant (pro)"
+  },
+  "vendors": {
+    "title": "Vendeurs en ligne en Tunisie",
+    "subtitle": "Sites web, Facebook, Instagram, TikTok, WhatsApp, boutiques physiques — notes calculées depuis les réclamations publiées.",
+    "addMine": "Ajouter ma boutique (pro)"
+  },
+  "complaints": {
+    "title": "Réclamations publiques",
+    "subtitle": "Uniquement les réclamations publiées (modérées) — restaurants et produits achetés en ligne."
+  },
+  "rankings": { "title": "Classements" },
+  "searchPage": { "title": "Recherche universelle" },
+  "common": {
+    "loading": "Chargement…", "search": "Rechercher", "cancel": "Annuler",
+    "backendDown": "Backend injoignable — démarre l'API Spring Boot puis réessaie."
+  }
+}
