@@ -48,6 +48,11 @@ import { RestaurantCardComponent } from '../../shared/restaurant-card.component'
           <a mat-raised-button color="primary" routerLink="/complaints/new">{{ 'nav.fileComplaint' | translate }}</a>
           <a mat-stroked-button routerLink="/complaints">{{ 'home.viewComplaints' | translate }}</a>
         </div>
+        <div class="mx-auto mt-8 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium text-stone-700 dark:text-stone-200">
+          <span class="flex items-center gap-1.5"><mat-icon class="text-base text-tc-red">visibility</mat-icon> 100 % public, même sans compte</span>
+          <span class="flex items-center gap-1.5"><mat-icon class="text-base text-tc-red">verified_user</mat-icon> Modération avant publication</span>
+          <span class="flex items-center gap-1.5"><mat-icon class="text-base text-tc-red">place</mat-icon> 24 gouvernorats couverts</span>
+        </div>
       </div>
     </section>
 

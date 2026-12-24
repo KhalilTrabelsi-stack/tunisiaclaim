@@ -18,7 +18,7 @@ import { StarsComponent } from './stars.component';
             {{ vendor.nom.charAt(0).toUpperCase() }}
           </div>
           <div class="min-w-0">
-            <h3 class="m-0 flex items-center gap-1 text-base font-bold leading-snug">
+            <h3 class="m-0 flex items-center gap-1 font-serif text-lg font-bold leading-snug">
               <span class="truncate">{{ vendor.nom }}</span>
               @if (vendor.verifie) {
                 <mat-icon class="shrink-0 text-base text-tc-red" title="Vendeur vérifié">verified</mat-icon>

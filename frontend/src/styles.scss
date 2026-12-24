@@ -83,8 +83,31 @@ body {
   margin: 0;
   background: var(--tc-bg);
   color: var(--tc-text);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+// --- Typographie éditoriale pro ---
+h1, h2, h3, .tc-serif {
+  font-family: 'Fraunces', Georgia, serif;
+  letter-spacing: -0.015em;
+}
+
+// Boutons pilules + cartes généreusement arrondies (finition produit)
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-stroked-button,
+.mat-mdc-outlined-button {
+  border-radius: 999px !important;
+}
+
+.mat-mdc-card {
+  border-radius: 16px !important;
+}
+
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  border-radius: 12px;
 }
 
 :root {

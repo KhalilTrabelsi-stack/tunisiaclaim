@@ -35,7 +35,7 @@ import { ComplaintCardComponent } from '../../shared/complaint-card.component';
         <a mat-raised-button color="primary" routerLink="/complaints/new">+ Déposer une réclamation</a>
       </div>
 
-      <form [formGroup]="filters" class="mt-6 grid gap-3 rounded-xl bg-tc-beige/60 p-4 dark:bg-stone-800 sm:grid-cols-2 lg:grid-cols-5">
+      <form [formGroup]="filters" class="mt-6 grid gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-700 dark:bg-stone-800 sm:grid-cols-2 lg:grid-cols-5">
         <mat-form-field appearance="outline">
           <mat-label>Recherche (mots-clés)</mat-label>
           <input matInput formControlName="q" placeholder="Ex. hygiène, Sfax…">

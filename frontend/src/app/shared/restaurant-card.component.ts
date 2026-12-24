@@ -17,7 +17,7 @@ import { StarsComponent } from './stars.component';
         <div class="flex h-36 items-center justify-center bg-tc-beige text-4xl" aria-hidden="true">🍽️</div>
       }
       <mat-card-content class="pt-3">
-        <h3 class="m-0 text-lg font-bold leading-snug">{{ restaurant.nom }}</h3>
+        <h3 class="m-0 font-serif text-xl font-bold leading-snug">{{ restaurant.nom }}</h3>
         <p class="mt-1 flex items-center gap-1 text-sm text-stone-600 dark:text-stone-300">
           <mat-icon class="text-base">place</mat-icon> {{ restaurant.ville }}
           @if (restaurant.cuisineType) { <span>· {{ restaurant.cuisineType }}</span> }

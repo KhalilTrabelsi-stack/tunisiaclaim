@@ -16,7 +16,7 @@ import { StatusChipComponent } from './status-chip.component';
     <mat-card class="tc-card h-full cursor-pointer hover:shadow-card" [routerLink]="['/complaints', complaint.id]">
       <mat-card-content class="pt-3">
         <div class="flex items-start justify-between gap-2">
-          <h3 class="m-0 text-base font-bold leading-snug">
+          <h3 class="m-0 font-serif text-lg font-bold leading-snug">
             {{ complaint.type === 'RESTAURANT' ? complaint.restaurantNom : complaint.vendorNom }}
           </h3>
           <app-status-chip [statut]="complaint.statut"></app-status-chip>

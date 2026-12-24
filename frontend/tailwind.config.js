@@ -15,7 +15,8 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        serif: ['Fraunces', 'Georgia', 'serif'],
       },
       boxShadow: {
         card: '0 1px 3px rgba(28,25,23,.08), 0 4px 16px rgba(28,25,23,.06)',
