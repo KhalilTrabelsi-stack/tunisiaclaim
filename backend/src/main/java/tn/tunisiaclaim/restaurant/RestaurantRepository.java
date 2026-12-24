@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface RestaurantRepository extends JpaRepository<Restaurant, UUID> {
@@ -35,4 +36,6 @@ public interface RestaurantRepository extends JpaRepository<Restaurant, UUID> {
     boolean existsByOwnerId(UUID ownerId);
 
     List<Restaurant> findByOwnerIdOrderByNomAsc(UUID ownerId);
+
+    Optional<Restaurant> findFirstByNomIgnoreCaseAndVilleIgnoreCase(String nom, String ville);
 }

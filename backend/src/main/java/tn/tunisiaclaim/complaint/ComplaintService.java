@@ -88,7 +88,9 @@ public class ComplaintService {
             throw BusinessException.badRequest("La date de visite ne peut pas être dans le futur");
         }
 
-        Restaurant restaurant = restaurantService.getEntity(req.restaurantId());
+        Restaurant restaurant = restaurantService.resolveForComplaint(
+                req.restaurantId(), req.nouveauRestaurantNom(), req.nouveauRestaurantVille(),
+                req.nouveauRestaurantAdresse(), req.nouveauRestaurantTelephone());
 
         Complaint complaint = new Complaint();
         complaint.setUser(author);

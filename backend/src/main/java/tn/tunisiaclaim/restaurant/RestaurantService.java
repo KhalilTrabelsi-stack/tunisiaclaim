@@ -50,6 +50,31 @@ public class RestaurantService {
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant", id));
     }
 
+    /**
+     * Résout le restaurant d'une réclamation : fiche existante par id, sinon création
+     * (ou réutilisation si nom+ville existent déjà) à partir des champs saisis par l'utilisateur.
+     */
+    @Transactional
+    public Restaurant resolveForComplaint(UUID restaurantId, String nom, String ville, String adresse, String telephone) {
+        if (restaurantId != null) {
+            return getEntity(restaurantId);
+        }
+        if (nom == null || nom.isBlank() || ville == null || ville.isBlank()) {
+            throw BusinessException.badRequest("Choisis un restaurant existant ou saisis le nom et la ville du nouveau restaurant");
+        }
+        String cleanNom = nom.trim();
+        String cleanVille = ville.trim();
+        return restaurantRepository.findFirstByNomIgnoreCaseAndVilleIgnoreCase(cleanNom, cleanVille)
+                .orElseGet(() -> {
+                    Restaurant restaurant = new Restaurant();
+                    restaurant.setNom(cleanNom);
+                    restaurant.setVille(cleanVille);
+                    restaurant.setAdresse(adresse != null && !adresse.isBlank() ? adresse.trim() : null);
+                    restaurant.setTelephone(telephone != null && !telephone.isBlank() ? telephone.trim() : null);
+                    return restaurantRepository.save(restaurant);
+                });
+    }
+
     @Transactional
     public RestaurantResponse create(CreateRestaurantRequest req) {
         var principal = SecurityUtils.requirePrincipal();

@@ -9,7 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {
-  PAYMENT_METHODS, PRODUCT_CATEGORIES, RESTAURANT_CATEGORIES,
+  GOVERNORATS, PAYMENT_METHODS, PRODUCT_CATEGORIES, RESTAURANT_CATEGORIES,
 } from '../../core/constants/tunisia';
 import { OnlineVendor, Restaurant } from '../../core/models/models';
 import { ComplaintService } from '../../core/services/complaint.service';
@@ -40,13 +40,41 @@ type Mode = 'RESTAURANT' | 'PRODUIT';
 
       <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-4">
         @if (mode() === 'RESTAURANT') {
-          <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Restaurant concerné *</mat-label>
-            <mat-select formControlName="restaurantId">
-              @for (r of restaurants(); track r.id) { <mat-option [value]="r.id">{{ r.nom }} — {{ r.ville }}</mat-option> }
-            </mat-select>
-            <mat-hint>Liste limitée aux 100 premiers restaurants référencés.</mat-hint>
-          </mat-form-field>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Type de restaurant">
+            <button mat-raised-button type="button" [color]="restaurantChoice() === 'EXISTANT' ? 'primary' : undefined" (click)="restaurantChoice.set('EXISTANT')">Restaurant existant</button>
+            <button mat-raised-button type="button" [color]="restaurantChoice() === 'NOUVEAU' ? 'primary' : undefined" (click)="restaurantChoice.set('NOUVEAU')">Nouveau restaurant (je saisis le nom)</button>
+          </div>
+          @if (restaurantChoice() === 'EXISTANT') {
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Restaurant concerné *</mat-label>
+              <mat-select formControlName="restaurantId">
+                @for (r of restaurants(); track r.id) { <mat-option [value]="r.id">{{ r.nom }} — {{ r.ville }}</mat-option> }
+              </mat-select>
+              <mat-hint>Liste limitée aux 100 premiers restaurants référencés.</mat-hint>
+            </mat-form-field>
+          } @else {
+            <div class="grid gap-4 sm:grid-cols-2">
+              <mat-form-field appearance="outline">
+                <mat-label>Nom du restaurant *</mat-label>
+                <input matInput formControlName="nouveauRestaurantNom" placeholder="Ex. Chez Sami, Snack El Baraka…">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Gouvernorat *</mat-label>
+                <mat-select formControlName="nouveauRestaurantVille">
+                  @for (g of governorates; track g) { <mat-option [value]="g">{{ g }}</mat-option> }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Adresse / emplacement</mat-label>
+                <input matInput formControlName="nouveauRestaurantAdresse" placeholder="Rue, repère, quartier…">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Téléphone (optionnel)</mat-label>
+                <input matInput formControlName="nouveauRestaurantTelephone" placeholder="+216 …">
+              </mat-form-field>
+            </div>
+            <p class="text-xs text-stone-500">La fiche sera créée automatiquement s'il n'existe pas encore (même nom + même ville = réutilisée).</p>
+          }
         } @else {
           <mat-form-field appearance="outline" class="w-full">
             <mat-label>Vendeur concerné (site, page Facebook/Instagram/TikTok/WhatsApp, boutique) *</mat-label>
@@ -169,6 +197,8 @@ export class ComplaintCreateComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
 
+  readonly governorates = GOVERNORATS;
+  readonly restaurantChoice = signal<'EXISTANT' | 'NOUVEAU'>('EXISTANT');
   readonly restaurantCategories = RESTAURANT_CATEGORIES;
   readonly productCategories = PRODUCT_CATEGORIES;
   readonly paymentMethods = PAYMENT_METHODS;
@@ -185,6 +215,10 @@ export class ComplaintCreateComponent implements OnInit {
   // Validateurs « requis » spécifiques au mode : vérifiés dans submit() (formError explicite).
   readonly form = this.fb.nonNullable.group({
     restaurantId: [''],
+    nouveauRestaurantNom: [''],
+    nouveauRestaurantVille: [''],
+    nouveauRestaurantAdresse: [''],
+    nouveauRestaurantTelephone: [''],
     vendorId: [''],
     categorieResto: [''],
     categorieProduit: [''],
@@ -260,16 +294,28 @@ export class ComplaintCreateComponent implements OnInit {
     this.saving.set(true);
 
     if (this.mode() === 'RESTAURANT') {
-      if (!v.restaurantId) return this.fail('Choisis le restaurant concerné.');
       if (!v.categorieResto) return this.fail('Choisis une catégorie.');
-      this.complaintService.createRestaurant({
-        restaurantId: v.restaurantId,
+      const base = {
         categorieResto: v.categorieResto,
         note: v.note,
         description: v.description.trim(),
         dateVisite: v.dateVisite || undefined,
         montant: v.montant ?? undefined,
-      }, files).subscribe(this.createdHandlers());
+      };
+      if (this.restaurantChoice() === 'EXISTANT') {
+        if (!v.restaurantId) return this.fail('Choisis le restaurant concerné ou bascule sur « Nouveau restaurant ».');
+        this.complaintService.createRestaurant({ ...base, restaurantId: v.restaurantId }, files).subscribe(this.createdHandlers());
+      } else {
+        if (!v.nouveauRestaurantNom.trim()) return this.fail('Saisis le nom du restaurant.');
+        if (!v.nouveauRestaurantVille) return this.fail('Choisis le gouvernorat du restaurant.');
+        this.complaintService.createRestaurant({
+          ...base,
+          nouveauRestaurantNom: v.nouveauRestaurantNom.trim(),
+          nouveauRestaurantVille: v.nouveauRestaurantVille,
+          nouveauRestaurantAdresse: v.nouveauRestaurantAdresse.trim() || undefined,
+          nouveauRestaurantTelephone: v.nouveauRestaurantTelephone.trim() || undefined,
+        }, files).subscribe(this.createdHandlers());
+      }
     } else {
       if (!v.vendorId) return this.fail('Choisis le vendeur concerné.');
       if (!v.categorieProduit) return this.fail('Choisis une catégorie.');
