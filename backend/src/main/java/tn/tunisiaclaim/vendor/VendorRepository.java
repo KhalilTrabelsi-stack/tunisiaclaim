@@ -1,30 +1,47 @@
 package tn.tunisiaclaim.vendor;
 
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import org.springframework.data.specification.Specification;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
-public interface VendorRepository extends JpaRepository<OnlineVendor, UUID> {
+public interface VendorRepository extends JpaRepository<OnlineVendor, UUID>, JpaSpecificationExecutor<OnlineVendor> {
 
-    @Query("""
-            select v from OnlineVendor v
-            where (:plateforme is null or v.plateforme = :plateforme)
-              and (:ville is null or lower(v.ville) = lower(cast(:ville as string)))
-              and (:minNote is null or v.noteMoyenne >= :minNote)
-              and (:q is null or lower(v.nom) like lower(concat('%', cast(:q as string), '%'))
-                   or lower(v.url) like lower(concat('%', cast(:q as string), '%'))
-                   or lower(v.ville) like lower(concat('%', cast(:q as string), '%')))
-            """)
-    Page<OnlineVendor> search(@Param("plateforme") VendorPlateforme plateforme,
-                              @Param("ville") String ville,
-                              @Param("minNote") Double minNote,
-                              @Param("q") String q,
-                              Pageable pageable);
+    /**
+     * Recherche par prédicats conditionnels (aucun paramètre null typé envoyé à PostgreSQL :
+     * les enums/UUID null dans du JPQL inline causaient "could not determine data type of parameter").
+     */
+    default Page<OnlineVendor> search(VendorPlateforme plateforme, String ville, Double minNote, String q, Pageable pageable) {
+        Specification<OnlineVendor> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (plateforme != null) {
+                predicates.add(cb.equal(root.get("plateforme"), plateforme));
+            }
+            if (ville != null && !ville.isBlank()) {
+                predicates.add(cb.equal(cb.lower(root.get("ville")), ville.trim().toLowerCase(Locale.ROOT)));
+            }
+            if (minNote != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("noteMoyenne"), minNote));
+            }
+            if (q != null && !q.isBlank()) {
+                String like = "%" + q.trim().toLowerCase(Locale.ROOT) + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("nom")), like),
+                        cb.like(cb.lower(root.get("url")), like),
+                        cb.like(cb.lower(root.get("ville")), like)));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        return findAll(spec, pageable);
+    }
 
     List<OnlineVendor> findByOwnerIdOrderByNomAsc(UUID ownerId);
 

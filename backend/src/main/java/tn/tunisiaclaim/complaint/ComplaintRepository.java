@@ -1,37 +1,67 @@
 package tn.tunisiaclaim.complaint;
 
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.specification.Specification;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
-public interface ComplaintRepository extends JpaRepository<Complaint, UUID> {
+public interface ComplaintRepository extends JpaRepository<Complaint, UUID>, JpaSpecificationExecutor<Complaint> {
 
-    @Query("""
-            select c from Complaint c
-            where (:type is null or c.type = :type)
-              and c.statut in :statuts
-              and (:restaurantId is null or c.restaurant.id = :restaurantId)
-              and (:vendorId is null or c.vendor.id = :vendorId)
-              and (:catResto is null or c.categorieResto = :catResto)
-              and (:catProduit is null or c.categorieProduit = :catProduit)
-              and (:paiement is null or c.modePaiement = :paiement)
-              and (:q is null or lower(c.description) like lower(concat('%', cast(:q as string), '%'))
-                   or lower(c.produitNom) like lower(concat('%', cast(:q as string), '%')))
-            """)
-    Page<Complaint> searchPublic(@Param("type") ComplaintType type,
-                                 @Param("statuts") List<ComplaintStatus> statuts,
-                                 @Param("restaurantId") UUID restaurantId,
-                                 @Param("vendorId") UUID vendorId,
-                                 @Param("catResto") RestaurantCategory catResto,
-                                 @Param("catProduit") ProductCategory catProduit,
-                                 @Param("paiement") PaymentMethod paiement,
-                                 @Param("q") String q,
-                                 Pageable pageable);
+    /**
+     * Recherche publique par prédicats conditionnels (aucun paramètre null typé envoyé à PostgreSQL :
+     * les enums/UUID null dans du JPQL inline causaient "could not determine data type of parameter").
+     */
+    default Page<Complaint> searchPublic(ComplaintType type,
+                                         List<ComplaintStatus> statuts,
+                                         UUID restaurantId,
+                                         UUID vendorId,
+                                         RestaurantCategory catResto,
+                                         ProductCategory catProduit,
+                                         PaymentMethod paiement,
+                                         String q,
+                                         Pageable pageable) {
+        Specification<Complaint> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (type != null) {
+                predicates.add(cb.equal(root.get("type"), type));
+            }
+            if (statuts != null && !statuts.isEmpty()) {
+                predicates.add(root.get("statut").in(statuts));
+            }
+            if (restaurantId != null) {
+                predicates.add(cb.equal(root.get("restaurant").get("id"), restaurantId));
+            }
+            if (vendorId != null) {
+                predicates.add(cb.equal(root.get("vendor").get("id"), vendorId));
+            }
+            if (catResto != null) {
+                predicates.add(cb.equal(root.get("categorieResto"), catResto));
+            }
+            if (catProduit != null) {
+                predicates.add(cb.equal(root.get("categorieProduit"), catProduit));
+            }
+            if (paiement != null) {
+                predicates.add(cb.equal(root.get("modePaiement"), paiement));
+            }
+            if (q != null && !q.isBlank()) {
+                String like = "%" + q.trim().toLowerCase(Locale.ROOT) + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("description")), like),
+                        cb.like(cb.lower(root.get("produitNom")), like)));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        return findAll(spec, pageable);
+    }
 
     Page<Complaint> findByStatutOrderByCreatedAtDesc(ComplaintStatus statut, Pageable pageable);
 
