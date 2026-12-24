@@ -4,18 +4,24 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.core.env.MapPropertySource;
 
 import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
 
 /**
- * Normalise la configuration de base de données AVANT la création du DataSource :
- * accepte le format URI Supabase/PostgreSQL classique
- * (`postgresql://user:password@host:5432/db?sslmode=require`, variable `DB_URL` ou `DATABASE_URL`)
- * et le convertit en JDBC (`jdbc:postgresql://host:5432/db?...`) + propriétés
- * `DB_USERNAME`/`DB_PASSWORD` si elles ne sont pas déjà définies.
- * Les valeurs JDBC correctes restent inchangées.
+ * Normalise la configuration de base de données AVANT la création du DataSource.
+ * Accepte les variables `DB_URL` / `DATABASE_URL` dans les formats Supabase courants :
+ *  - URI             : postgresql://user:pass@host:5432/db?sslmode=require
+ *  - JDBC            : jdbc:postgresql://host:5432/db (inchangé)
+ *  - Hôte seul       : db.xxx.supabase.co:5432/db
+ * et les convertit en JDBC + DB_USERNAME/DB_PASSWORD si absents.
+ * Les valeurs normalisées sont injectées en tête des sources de propriétés (priorité maximale),
+ * sans jamais journaliser de secret (seul le schéma détecté est loggé).
  */
 public class DatabaseUrlNormalizer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
 
@@ -23,19 +29,32 @@ public class DatabaseUrlNormalizer implements ApplicationContextInitializer<Conf
 
     @Override
     public void initialize(ConfigurableApplicationContext context) {
-        String raw = firstNonBlank(System.getenv("DB_URL"), System.getenv("DATABASE_URL"));
-        if (raw == null) return;
+        var env = context.getEnvironment();
+        String raw = firstNonBlank(System.getenv("DB_URL"), env.getProperty("DB_URL"),
+                System.getenv("DATABASE_URL"), env.getProperty("DATABASE_URL"));
+        if (raw == null) {
+            log.info("DatabaseUrlNormalizer: aucune DB_URL/DATABASE_URL détectée");
+            return;
+        }
         Normalized normalized = normalize(raw);
-        if (normalized == null) return;
-
-        System.setProperty("DB_URL", normalized.jdbcUrl());
-        if (normalized.username() != null && isBlank(System.getenv("DB_USERNAME"))) {
-            System.setProperty("DB_USERNAME", normalized.username());
+        if (normalized == null) {
+            log.warn("DatabaseUrlNormalizer: format DB_URL non reconnu (longueur={}, préfixe={})",
+                    raw.trim().length(), schemeOf(raw));
+            return;
         }
-        if (normalized.password() != null && isBlank(System.getenv("DB_PASSWORD"))) {
-            System.setProperty("DB_PASSWORD", normalized.password());
+        Map<String, Object> props = new LinkedHashMap<>();
+        props.put("DB_URL", normalized.jdbcUrl());
+        if (normalized.username() != null && isBlank(firstNonBlank(
+                System.getenv("DB_USERNAME"), env.getProperty("DB_USERNAME")))) {
+            props.put("DB_USERNAME", normalized.username());
         }
-        log.info("Database URL normalisée pour JDBC (hôte {})", normalized.host());
+        if (normalized.password() != null && isBlank(firstNonBlank(
+                System.getenv("DB_PASSWORD"), env.getProperty("DB_PASSWORD")))) {
+            props.put("DB_PASSWORD", normalized.password());
+        }
+        env.getPropertySources().addFirst(new MapPropertySource("dbUrlNormalizer", props));
+        log.info("Database URL normalisée pour JDBC (hôte {}, schéma d'origine {})",
+                normalized.host(), schemeOf(raw));
     }
 
     record Normalized(String jdbcUrl, String host, String username, String password) {
@@ -47,14 +66,23 @@ public class DatabaseUrlNormalizer implements ApplicationContextInitializer<Conf
                 || (value.startsWith("'") && value.endsWith("'")))) {
             value = value.substring(1, value.length() - 1).trim();
         }
-        if (value.startsWith("jdbc:")) {
-            return new Normalized(value, hostOfJdbc(value), null, null);
+        String lower = value.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("jdbc:")) {
+            return new Normalized("jdbc:" + value.substring(5), hostOfJdbc(value), null, null);
         }
-        if (value.startsWith("postgresql://") || value.startsWith("postgres://")) {
+        // Cas général : tout ce qui contient "://" et ressemble à PostgreSQL/Supabase.
+        int schemeEnd = value.indexOf("://");
+        if (schemeEnd > 0) {
             try {
                 URI uri = new URI(value);
+                String host = uri.getHost();
+                if (host == null) return null;
+                boolean postgresLike = lower.contains("postgres")
+                        || host.contains("supabase.co")
+                        || host.contains("pooler");
+                if (!postgresLike) return null;
                 StringBuilder jdbc = new StringBuilder("jdbc:postgresql://");
-                jdbc.append(uri.getHost());
+                jdbc.append(host);
                 jdbc.append(':').append(uri.getPort() > 0 ? uri.getPort() : 5432);
                 if (uri.getPath() != null && !uri.getPath().isBlank()) {
                     jdbc.append(uri.getPath());
@@ -74,18 +102,49 @@ public class DatabaseUrlNormalizer implements ApplicationContextInitializer<Conf
                         username = decode(userInfo);
                     }
                 }
-                return new Normalized(jdbc.toString(), uri.getHost(), username, password);
+                return new Normalized(jdbc.toString(), host, username, password);
             } catch (Exception e) {
-                log.warn("DB_URL au format URI illisible, laissé tel quel : {}", e.getMessage());
+                log.warn("DB_URL illisible en URI : {}", e.getMessage());
                 return null;
             }
+        }
+        // Hôte seul, ex. db.xxx.supabase.co:5432/postgres (éventuellement user:pass@ devant)
+        String rest = value;
+        int at = rest.lastIndexOf('@');
+        String username = null;
+        String password = null;
+        if (at > 0) {
+            String userInfo = rest.substring(0, at);
+            int sep = userInfo.indexOf(':');
+            if (sep >= 0) {
+                username = decode(userInfo.substring(0, sep));
+                password = decode(userInfo.substring(sep + 1));
+            } else {
+                username = decode(userInfo);
+            }
+            rest = rest.substring(at + 1);
+        }
+        if (rest.contains(".supabase.co") || rest.contains("pooler") || rest.contains(':')) {
+            String host = rest.contains("/") ? rest.substring(0, rest.indexOf('/')) : rest;
+            return new Normalized("jdbc:postgresql://" + rest, host, username, password);
         }
         return null;
     }
 
+    private static String schemeOf(String raw) {
+        if (raw == null) return "null";
+        String v = raw.trim();
+        int i = v.indexOf("://");
+        if (i > 0) return v.substring(0, Math.min(i, 20)) + "://";
+        if (v.length() >= 5) return v.substring(0, 5) + "…";
+        return "(court)";
+    }
+
     private static String hostOfJdbc(String jdbcUrl) {
         try {
-            String rest = jdbcUrl.substring("jdbc:postgresql://".length());
+            int start = jdbcUrl.toLowerCase(Locale.ROOT).indexOf("localhost");
+            if (start >= 0) return "…";
+            String rest = jdbcUrl.substring(jdbcUrl.indexOf("postgresql://") + "postgresql://".length());
             int slash = rest.indexOf('/');
             return slash >= 0 ? rest.substring(0, slash) : rest;
         } catch (RuntimeException e) {
