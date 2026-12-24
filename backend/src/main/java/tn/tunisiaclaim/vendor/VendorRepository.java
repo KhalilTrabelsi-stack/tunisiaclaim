@@ -32,9 +32,9 @@ public interface VendorRepository extends JpaRepository<OnlineVendor, UUID> {
 
     /** Vendeurs fiables : meilleure note, puis le moins de réclamations publiées. */
     @Query("select v from OnlineVendor v order by v.noteMoyenne desc, v.nombreReclamations asc")
-    List<OnlineVendor> findTopReliable(@org.springframework.data.domain.PageableDefault(size = 10) Pageable pageable);
+    List<OnlineVendor> findTopReliable(Pageable pageable);
 
     /** Pires vendeurs : plus de réclamations publiées, puis plus mauvaise note. */
     @Query("select v from OnlineVendor v order by v.nombreReclamations desc, v.noteMoyenne asc")
-    List<OnlineVendor> findTopWorst(@org.springframework.data.domain.PageableDefault(size = 10) Pageable pageable);
+    List<OnlineVendor> findTopWorst(Pageable pageable);
 }

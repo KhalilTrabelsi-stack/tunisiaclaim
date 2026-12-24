@@ -27,10 +27,10 @@ public interface RestaurantRepository extends JpaRepository<Restaurant, UUID> {
                             Pageable pageable);
 
     @Query("select r from Restaurant r order by r.noteMoyenne desc, r.nombreReclamations desc")
-    List<Restaurant> findTopBest(@org.springframework.data.domain.PageableDefault(size = 10) Pageable pageable);
+    List<Restaurant> findTopBest(Pageable pageable);
 
     @Query("select r from Restaurant r order by r.nombreReclamations desc, r.noteMoyenne asc")
-    List<Restaurant> findTopWorst(@org.springframework.data.domain.PageableDefault(size = 10) Pageable pageable);
+    List<Restaurant> findTopWorst(Pageable pageable);
 
     boolean existsByOwnerId(UUID ownerId);
 

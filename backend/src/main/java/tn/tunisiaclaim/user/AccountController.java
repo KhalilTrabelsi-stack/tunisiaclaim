@@ -7,7 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.tunisiaclaim.complaint.ComplaintResponse;
+import tn.tunisiaclaim.complaint.dto.ComplaintResponse;
 import tn.tunisiaclaim.complaint.ComplaintService;
 import tn.tunisiaclaim.common.error.BusinessException;
 import tn.tunisiaclaim.notification.NotificationResponse;
