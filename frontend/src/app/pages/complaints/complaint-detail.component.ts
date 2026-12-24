@@ -1,4 +1,4 @@
-﻿import { DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -231,7 +231,7 @@ export class ComplaintDetailComponent implements OnInit {
   get shareTitle(): string {
     const c = this.complaint();
     const target = c?.restaurantNom ?? c?.vendorNom ?? 'Réclamation';
-    return `Réclamation sur ${target} — Win Kol Chay`;
+    return `Réclamation sur ${target} — TunisiaClaim`;
   }
 
   isMine(): boolean {

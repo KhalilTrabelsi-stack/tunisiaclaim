@@ -1,9 +1,7 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#0B0B0F"/>
-  <rect x="0" y="0" width="1200" height="14" fill="#E70013"/>
-  <circle cx="1020" cy="120" r="180" fill="#E70013" opacity="0.14"/>
-  <circle cx="120" cy="560" r="140" fill="#E70013" opacity="0.09"/>
-  <text x="80" y="265" font-family="Georgia, serif" font-size="84" font-weight="bold" fill="#F5EFE6">Win Kol <tspan fill="#E70013">Chay</tspan></text>
-  <text x="80" y="360" font-family="Arial, sans-serif" font-size="40" fill="#CFC7B8">Restaurants &amp; vendeurs en ligne — la Tunisie vous écoute</text>
-  <text x="80" y="435" font-family="Arial, sans-serif" font-size="30" fill="#8A8474">Réclamations publiques · 100 % visible · وين كل شيء</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#F5E6D3"/>
+  <rect x="0" y="0" width="1200" height="18" fill="#E70013"/>
+  <text x="80" y="250" font-family="Arial, sans-serif" font-size="72" font-weight="bold" fill="#E70013">TunisiaClaim</text>
+  <text x="80" y="340" font-family="Arial, sans-serif" font-size="40" fill="#1C1917">Tout est public. Dites ce que vous avez vécu.</text>
+  <text x="80" y="420" font-family="Arial, sans-serif" font-size="32" fill="#57534E">Restaurants &amp; achats en ligne — Tunisie</text>
 </svg>

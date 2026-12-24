@@ -1,4 +1,4 @@
-﻿import { Component, Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
@@ -17,7 +17,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   `,
 })
 export class ShareButtonsComponent {
-  @Input() title = 'Win Kol Chay';
+  @Input() title = 'TunisiaClaim';
 
   constructor(private readonly snackBar: MatSnackBar) {}
 

@@ -20,10 +20,7 @@ export class PreferencesService {
     const savedLang = this.isBrowser
       ? ((localStorage.getItem('tc_lang') as Lang) || 'fr')
       : 'fr';
-    // Sombre premium par défaut (préférence utilisateur prioritaire ensuite)
-    const savedTheme = this.isBrowser
-      ? (localStorage.getItem('tc_theme') ? localStorage.getItem('tc_theme') === 'dark' : true)
-      : true;
+    const savedTheme = this.isBrowser && localStorage.getItem('tc_theme') === 'dark';
     this.applyLang(savedLang);
     this.applyTheme(savedTheme);
   }

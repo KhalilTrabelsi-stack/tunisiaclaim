@@ -1,4 +1,4 @@
-﻿import {
+import {
   AbuseReport, AppNotification, Complaint, ComplaintCategory, Favorite,
   OnlineVendor, Restaurant, User,
 } from '../models/models';
@@ -12,7 +12,7 @@ import { PAYMENT_METHODS, PRODUCT_CATEGORIES, RESTAURANT_CATEGORIES } from '../c
 const img = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=70`;
 
 export const DEMO_USERS: User[] = [
-  { id: 'admin-demo', email: 'admin@demo.tn', nom: 'Admin', prenom: 'Win Kol Chay', ville: 'Tunis', role: 'ADMIN', createdAt: '2026-01-05T09:00:00Z' },
+  { id: 'admin-demo', email: 'admin@demo.tn', nom: 'Admin', prenom: 'TunisiaClaim', ville: 'Tunis', role: 'ADMIN', createdAt: '2026-01-05T09:00:00Z' },
   { id: 'client-demo', email: 'client@demo.tn', nom: 'Trabelsi', prenom: 'Mohamed', ville: 'Sfax', role: 'CLIENT', createdAt: '2026-03-12T10:00:00Z' },
   { id: 'vendeur-demo', email: 'vendeur@demo.tn', nom: 'Ben Salah', prenom: 'Sami', ville: 'Tunis', role: 'VENDEUR', createdAt: '2026-02-20T08:00:00Z' },
   { id: 'user-4', email: 'fatma.benali@demo.tn', nom: 'Ben Ali', prenom: 'Fatma', ville: 'Sousse', role: 'CLIENT', createdAt: '2026-06-01T12:00:00Z' },

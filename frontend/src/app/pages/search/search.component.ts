@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -77,7 +77,7 @@ export class SearchComponent implements OnInit {
   readonly complaints = signal<Complaint[]>([]);
 
   ngOnInit(): void {
-    this.seo.setGeneric('Recherche', 'Recherche universelle Win Kol Chay : restaurants, vendeurs en ligne et réclamations publiques en Tunisie.');
+    this.seo.setGeneric('Recherche', 'Recherche universelle TunisiaClaim : restaurants, vendeurs en ligne et réclamations publiques en Tunisie.');
     const q = this.route.snapshot.queryParamMap.get('q');
     if (q) {
       this.query.setValue(q);

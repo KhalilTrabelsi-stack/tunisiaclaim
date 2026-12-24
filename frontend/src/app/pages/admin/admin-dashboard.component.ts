@@ -1,4 +1,4 @@
-﻿import { DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -259,7 +259,7 @@ export class AdminDashboardComponent implements OnInit {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'winkolchay-reclamations.csv';
+        a.download = 'tunisiaclaim-reclamations.csv';
         a.click();
         URL.revokeObjectURL(url);
       },

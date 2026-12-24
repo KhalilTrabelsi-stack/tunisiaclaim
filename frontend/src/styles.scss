@@ -1,4 +1,4 @@
-﻿// Win Kol Chay design system — Angular Material (M2 theming) + Tailwind
+// TunisiaClaim design system — Angular Material (M2 theming) + Tailwind
 @use '@angular/material' as mat;
 
 @include mat.core();
@@ -58,26 +58,9 @@ $tc-dark: mat.define-dark-theme((
 [data-theme='dark'] {
   @include mat.all-component-colors($tc-dark);
 
-  // Sombre premium : noir charbon chaud, surfaces profondes, ivoire doux
-  --tc-bg: #0b0b0f;
-  --tc-surface: #15151b;
-  --tc-text: #f5efe6;
-}
-
-[data-theme='dark'] body {
-  background:
-    radial-gradient(900px 420px at 85% -10%, rgba(231, 0, 19, 0.14), transparent 60%),
-    radial-gradient(700px 380px at -10% 0%, rgba(231, 0, 19, 0.07), transparent 55%),
-    var(--tc-bg);
-  background-attachment: fixed;
-}
-
-[data-theme='dark'] header {
-  border-bottom-color: rgba(231, 0, 19, 0.35) !important;
-}
-
-[data-theme='dark'] .mat-mdc-raised-button.mat-primary {
-  box-shadow: 0 6px 22px rgba(231, 0, 19, 0.4);
+  --tc-bg: #181210;
+  --tc-surface: #241a17;
+  --tc-text: #f5e6d3;
 }
 
 :root {
