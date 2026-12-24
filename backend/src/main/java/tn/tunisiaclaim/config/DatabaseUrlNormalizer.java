@@ -124,7 +124,7 @@ public class DatabaseUrlNormalizer implements ApplicationContextInitializer<Conf
             }
             rest = rest.substring(at + 1);
         }
-        if (rest.contains(".supabase.co") || rest.contains("pooler") || rest.contains(':')) {
+        if (rest.contains(".supabase.co") || rest.contains("pooler") || rest.contains(":")) {
             String host = rest.contains("/") ? rest.substring(0, rest.indexOf('/')) : rest;
             return new Normalized("jdbc:postgresql://" + rest, host, username, password);
         }
