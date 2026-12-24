@@ -1,23 +1,23 @@
-import { Routes } from '@angular/router';
+﻿import { Routes } from '@angular/router';
 import { authGuard, roleGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent),
-    title: 'TunisiaClaim — Réclamations publiques en Tunisie',
+    title: 'Win Kol Chay — Réclamations publiques en Tunisie',
   },
   {
     path: 'restaurants',
     loadComponent: () => import('./pages/restaurants/restaurant-list.component').then((m) => m.RestaurantListComponent),
-    title: 'Restaurants — TunisiaClaim',
+    title: 'Restaurants — Win Kol Chay',
   },
   {
     path: 'restaurants/new',
     loadComponent: () => import('./pages/restaurants/restaurant-form.component').then((m) => m.RestaurantFormComponent),
     canActivate: [roleGuard],
     data: { roles: ['VENDEUR', 'ADMIN'] },
-    title: 'Nouveau restaurant — TunisiaClaim',
+    title: 'Nouveau restaurant — Win Kol Chay',
   },
   {
     path: 'restaurants/:id',
@@ -26,14 +26,14 @@ export const routes: Routes = [
   {
     path: 'vendors',
     loadComponent: () => import('./pages/vendors/vendor-list.component').then((m) => m.VendorListComponent),
-    title: 'Vendeurs en ligne — TunisiaClaim',
+    title: 'Vendeurs en ligne — Win Kol Chay',
   },
   {
     path: 'vendors/new',
     loadComponent: () => import('./pages/vendors/vendor-form.component').then((m) => m.VendorFormComponent),
     canActivate: [roleGuard],
     data: { roles: ['VENDEUR', 'ADMIN'] },
-    title: 'Nouvelle boutique — TunisiaClaim',
+    title: 'Nouvelle boutique — Win Kol Chay',
   },
   {
     path: 'vendors/:id',
@@ -43,12 +43,12 @@ export const routes: Routes = [
     path: 'complaints/new',
     loadComponent: () => import('./pages/complaints/complaint-create.component').then((m) => m.ComplaintCreateComponent),
     canActivate: [authGuard],
-    title: 'Déposer une réclamation — TunisiaClaim',
+    title: 'Déposer une réclamation — Win Kol Chay',
   },
   {
     path: 'complaints',
     loadComponent: () => import('./pages/complaints/complaint-list.component').then((m) => m.ComplaintListComponent),
-    title: 'Réclamations — TunisiaClaim',
+    title: 'Réclamations — Win Kol Chay',
   },
   {
     path: 'complaints/:id',
@@ -57,49 +57,49 @@ export const routes: Routes = [
   {
     path: 'rankings',
     loadComponent: () => import('./pages/rankings/rankings.component').then((m) => m.RankingsComponent),
-    title: 'Classements — TunisiaClaim',
+    title: 'Classements — Win Kol Chay',
   },
   {
     path: 'search',
     loadComponent: () => import('./pages/search/search.component').then((m) => m.SearchComponent),
-    title: 'Recherche — TunisiaClaim',
+    title: 'Recherche — Win Kol Chay',
   },
   {
     path: 'auth/login',
     loadComponent: () => import('./pages/auth/login.component').then((m) => m.LoginComponent),
-    title: 'Connexion — TunisiaClaim',
+    title: 'Connexion — Win Kol Chay',
   },
   {
     path: 'auth/register',
     loadComponent: () => import('./pages/auth/register.component').then((m) => m.RegisterComponent),
-    title: 'Inscription — TunisiaClaim',
+    title: 'Inscription — Win Kol Chay',
   },
   {
     path: 'account',
     loadComponent: () => import('./pages/account/account.component').then((m) => m.AccountComponent),
     canActivate: [authGuard],
-    title: 'Mon compte — TunisiaClaim',
+    title: 'Mon compte — Win Kol Chay',
   },
   {
     path: 'vendor-dashboard',
     loadComponent: () => import('./pages/vendor-dashboard/vendor-dashboard.component').then((m) => m.VendorDashboardComponent),
     canActivate: [roleGuard],
     data: { roles: ['VENDEUR', 'ADMIN'] },
-    title: 'Espace professionnel — TunisiaClaim',
+    title: 'Espace professionnel — Win Kol Chay',
   },
   {
     path: 'admin',
     loadComponent: () => import('./pages/admin/admin-dashboard.component').then((m) => m.AdminDashboardComponent),
     canActivate: [roleGuard],
     data: { roles: ['ADMIN'] },
-    title: 'Administration — TunisiaClaim',
+    title: 'Administration — Win Kol Chay',
   },
   {
     path: 'admin/moderation',
     loadComponent: () => import('./pages/admin/moderation.component').then((m) => m.ModerationComponent),
     canActivate: [roleGuard],
     data: { roles: ['ADMIN'] },
-    title: 'Modération — TunisiaClaim',
+    title: 'Modération — Win Kol Chay',
   },
   { path: '**', redirectTo: '' },
 ];

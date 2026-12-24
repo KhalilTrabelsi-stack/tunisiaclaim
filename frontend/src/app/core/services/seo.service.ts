@@ -1,11 +1,11 @@
-import { DOCUMENT } from '@angular/common';
+﻿import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { Complaint, OnlineVendor, Restaurant } from '../models/models';
 import { restaurantCategoryLabel } from '../constants/tunisia';
 
 const DEFAULT_IMAGE = '/assets/og-default.svg';
-const SITE = 'TunisiaClaim';
+const SITE = 'Win Kol Chay';
 
 /**
  * Meta dynamiques (title, description, Open Graph, Twitter, canonical) —
@@ -33,7 +33,7 @@ export class SeoService {
     const note = restaurant.noteMoyenne ? `${Number(restaurant.noteMoyenne).toFixed(1)}/5` : 'non noté';
     this.apply(
       `${restaurant.nom} (${restaurant.ville}) — avis et réclamations`,
-      `${restaurant.nom} à ${restaurant.ville} : note ${note}, ${restaurant.nombreReclamations} réclamation(s) publiée(s). Consulte les avis et dépose la tienne sur TunisiaClaim.`,
+      `${restaurant.nom} à ${restaurant.ville} : note ${note}, ${restaurant.nombreReclamations} réclamation(s) publiée(s). Consulte les avis et dépose la tienne sur Win Kol Chay.`,
       restaurant.photoUrl || DEFAULT_IMAGE,
     );
   }
@@ -55,7 +55,7 @@ export class SeoService {
     const excerpt = complaint.description.slice(0, 180);
     this.apply(
       `Réclamation sur ${target} — ${category}`,
-      `${excerpt}… Note ${complaint.note}/5, ${complaint.nombreConfirmations} confirmation(s). Lire et commenter sur TunisiaClaim.`,
+      `${excerpt}… Note ${complaint.note}/5, ${complaint.nombreConfirmations} confirmation(s). Lire et commenter sur Win Kol Chay.`,
       complaint.photoUrls[0] || DEFAULT_IMAGE,
     );
   }
