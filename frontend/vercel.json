@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://VOTRE-SERVICE.up.railway.app/api/:path*"
+      "destination": "https://tunisiaclaim-production.up.railway.app/api/:path*"
     },
     {
       "source": "/(.*)",
