@@ -20,8 +20,8 @@ public interface ComplaintRepository extends JpaRepository<Complaint, UUID> {
               and (:catResto is null or c.categorieResto = :catResto)
               and (:catProduit is null or c.categorieProduit = :catProduit)
               and (:paiement is null or c.modePaiement = :paiement)
-              and (:q is null or lower(c.description) like lower(concat('%', :q, '%'))
-                   or lower(c.produitNom) like lower(concat('%', :q, '%')))
+              and (:q is null or lower(c.description) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(c.produitNom) like lower(concat('%', cast(:q as string), '%')))
             """)
     Page<Complaint> searchPublic(@Param("type") ComplaintType type,
                                  @Param("statuts") List<ComplaintStatus> statuts,

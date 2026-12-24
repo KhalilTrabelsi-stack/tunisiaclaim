@@ -13,12 +13,12 @@ public interface RestaurantRepository extends JpaRepository<Restaurant, UUID> {
 
     @Query("""
             select r from Restaurant r
-            where (:ville is null or lower(r.ville) = lower(:ville))
-              and (:cuisine is null or lower(r.cuisineType) = lower(:cuisine))
+            where (:ville is null or lower(r.ville) = lower(cast(:ville as string)))
+              and (:cuisine is null or lower(r.cuisineType) = lower(cast(:cuisine as string)))
               and (:minNote is null or r.noteMoyenne >= :minNote)
-              and (:q is null or lower(r.nom) like lower(concat('%', :q, '%'))
-                   or lower(r.ville) like lower(concat('%', :q, '%'))
-                   or lower(r.cuisineType) like lower(concat('%', :q, '%')))
+              and (:q is null or lower(r.nom) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(r.ville) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(r.cuisineType) like lower(concat('%', cast(:q as string), '%')))
             """)
     Page<Restaurant> search(@Param("ville") String ville,
                             @Param("cuisine") String cuisine,

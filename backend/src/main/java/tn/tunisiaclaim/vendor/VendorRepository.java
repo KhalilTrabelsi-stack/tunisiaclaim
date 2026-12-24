@@ -14,11 +14,11 @@ public interface VendorRepository extends JpaRepository<OnlineVendor, UUID> {
     @Query("""
             select v from OnlineVendor v
             where (:plateforme is null or v.plateforme = :plateforme)
-              and (:ville is null or lower(v.ville) = lower(:ville))
+              and (:ville is null or lower(v.ville) = lower(cast(:ville as string)))
               and (:minNote is null or v.noteMoyenne >= :minNote)
-              and (:q is null or lower(v.nom) like lower(concat('%', :q, '%'))
-                   or lower(v.url) like lower(concat('%', :q, '%'))
-                   or lower(v.ville) like lower(concat('%', :q, '%')))
+              and (:q is null or lower(v.nom) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(v.url) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(v.ville) like lower(concat('%', cast(:q as string), '%')))
             """)
     Page<OnlineVendor> search(@Param("plateforme") VendorPlateforme plateforme,
                               @Param("ville") String ville,
