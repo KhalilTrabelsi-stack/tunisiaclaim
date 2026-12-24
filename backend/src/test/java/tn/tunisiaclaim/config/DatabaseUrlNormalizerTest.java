@@ -18,6 +18,13 @@ class DatabaseUrlNormalizerTest {
     }
 
     @Test
+    void extractsRefFromDashboardUrl() {
+        var n = DatabaseUrlNormalizer.normalize("https://supabase.com/dashboard/project/abc123ref");
+
+        assertEquals("jdbc:postgresql://db.abc123ref.supabase.co:5432/postgres", n.jdbcUrl());
+    }
+
+    @Test
     void leavesJdbcUrlUnchanged() {
         var n = DatabaseUrlNormalizer.normalize("jdbc:postgresql://localhost:5432/tunisiaclaim");
 

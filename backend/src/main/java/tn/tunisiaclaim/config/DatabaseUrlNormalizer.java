@@ -12,6 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Normalise la configuration de base de données AVANT la création du DataSource.
@@ -77,6 +79,19 @@ public class DatabaseUrlNormalizer implements ApplicationContextInitializer<Conf
                 URI uri = new URI(value);
                 String host = uri.getHost();
                 if (host == null) return null;
+                // URL de dashboard copiée par erreur : https://supabase.com/dashboard/project/<REF>
+                // ou URL projet https://<REF>.supabase.co → host DB db.<REF>.supabase.co
+                String path = uri.getPath() == null ? "" : uri.getPath();
+                Matcher projectRef = Pattern.compile("/project/([a-z0-9]+)").matcher(path);
+                if (host.contains("supabase.com") && projectRef.find()) {
+                    String dbHost = "db." + projectRef.group(1) + ".supabase.co";
+                    return new Normalized("jdbc:postgresql://" + dbHost + ":5432/postgres", dbHost, null, null);
+                }
+                if (host.endsWith(".supabase.co") && !host.startsWith("db.")) {
+                    String ref = host.substring(0, host.indexOf('.'));
+                    String dbHost = "db." + ref + ".supabase.co";
+                    return new Normalized("jdbc:postgresql://" + dbHost + ":5432/postgres", dbHost, null, null);
+                }
                 boolean postgresLike = lower.contains("postgres")
                         || host.contains("supabase.co")
                         || host.contains("pooler");
