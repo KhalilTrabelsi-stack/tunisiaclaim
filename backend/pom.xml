@@ -22,7 +22,7 @@
         <mapstruct.version>1.5.5.Final</mapstruct.version>
         <jjwt.version>0.12.6</jjwt.version>
         <minio.version>8.5.13</minio.version>
-        <bucket4j.version>8.7.0</bucket4j.version>
+        <bucket4j.version>8.10.1</bucket4j.version>
         <springdoc.version>2.5.0</springdoc.version>
     </properties>
 
@@ -109,7 +109,7 @@
 
         <!-- Rate limiting -->
         <dependency>
-            <groupId>io.github.bucket4j</groupId>
+            <groupId>com.bucket4j</groupId>
             <artifactId>bucket4j-core</artifactId>
             <version>${bucket4j.version}</version>
         </dependency>
