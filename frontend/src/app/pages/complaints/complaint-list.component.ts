@@ -14,6 +14,8 @@ import { Complaint } from '../../core/models/models';
 import { ComplaintService } from '../../core/services/complaint.service';
 import { SeoService } from '../../core/services/seo.service';
 import { TranslateModule } from '@ngx-translate/core';
+import { MatIconModule } from '@angular/material/icon';
+import { SkeletonCardsComponent } from '../../shared/skeleton-cards.component';
 import { ComplaintCardComponent } from '../../shared/complaint-card.component';
 
 @Component({
@@ -21,7 +23,7 @@ import { ComplaintCardComponent } from '../../shared/complaint-card.component';
   standalone: true,
   imports: [
     ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule,
-    MatInputModule, MatPaginatorModule, MatProgressSpinnerModule, MatSelectModule, ComplaintCardComponent, TranslateModule,
+    MatInputModule, MatPaginatorModule, MatProgressSpinnerModule, MatSelectModule, MatIconModule, ComplaintCardComponent, SkeletonCardsComponent, TranslateModule,
   ],
   template: `
     <section class="mx-auto max-w-6xl px-4 py-8">
@@ -72,11 +74,15 @@ import { ComplaintCardComponent } from '../../shared/complaint-card.component';
       </form>
 
       @if (loading()) {
-        <div class="flex justify-center py-12"><mat-spinner></mat-spinner></div>
+        <app-skeleton-cards class="mt-6 block"></app-skeleton-cards>
       } @else if (error()) {
         <mat-card class="tc-card mt-6"><mat-card-content>{{ 'common.backendDown' | translate }}</mat-card-content></mat-card>
       } @else if (!complaints().length) {
-        <p class="mt-8 text-stone-600 dark:text-stone-300">Aucune réclamation publiée pour ces critères.</p>
+        <div class="mt-10 flex flex-col items-center gap-2 text-center">
+          <mat-icon class="text-5xl text-stone-300">search_off</mat-icon>
+          <p class="text-stone-600 dark:text-stone-300">Aucune réclamation publiée pour ces critères.</p>
+          <button mat-stroked-button color="primary" (click)="resetFilters()">Réinitialiser les filtres</button>
+        </div>
       } @else {
         <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           @for (c of complaints(); track c.id) { <app-complaint-card [complaint]="c"></app-complaint-card> }
@@ -119,6 +125,10 @@ export class ComplaintListComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void { this.sub?.unsubscribe(); }
+
+  resetFilters(): void {
+    this.filters.reset({ q: '', categorieResto: '', categorieProduit: '', modePaiement: '', type: '' });
+  }
 
   onPage(event: PageEvent): void {
     this.page.set(event.pageIndex);

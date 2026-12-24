@@ -13,6 +13,7 @@ import { ComplaintService } from '../../core/services/complaint.service';
 import { RestaurantService } from '../../core/services/restaurant.service';
 import { SeoService } from '../../core/services/seo.service';
 import { StatsService } from '../../core/services/stats.service';
+import { SkeletonCardsComponent } from '../../shared/skeleton-cards.component';
 import { ComplaintCardComponent } from '../../shared/complaint-card.component';
 import { RestaurantCardComponent } from '../../shared/restaurant-card.component';
 
@@ -22,7 +23,7 @@ import { RestaurantCardComponent } from '../../shared/restaurant-card.component'
   imports: [
     ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule,
     MatIconModule, MatInputModule, MatProgressSpinnerModule, TranslateModule,
-    RouterLink, ComplaintCardComponent, RestaurantCardComponent,
+    RouterLink, ComplaintCardComponent, RestaurantCardComponent, SkeletonCardsComponent,
   ],
   template: `
     <section class="hero-pattern bg-tc-beige dark:bg-stone-900">
@@ -37,6 +38,12 @@ import { RestaurantCardComponent } from '../../shared/restaurant-card.component'
           </mat-form-field>
           <button mat-raised-button color="primary" type="submit" class="h-14">{{ 'common.search' | translate }}</button>
         </form>
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm text-stone-600 dark:text-stone-300">
+          <span>Recherches populaires :</span>
+          @for (term of suggestions; track term) {
+            <button mat-stroked-button type="button" (click)="goSearchTerm(term)" class="!h-8 !px-3 text-xs">{{ term }}</button>
+          }
+        </div>
         <div class="mt-6 flex flex-wrap justify-center gap-3">
           <a mat-raised-button color="primary" routerLink="/complaints/new">{{ 'nav.fileComplaint' | translate }}</a>
           <a mat-stroked-button routerLink="/complaints">{{ 'home.viewComplaints' | translate }}</a>
@@ -57,7 +64,7 @@ import { RestaurantCardComponent } from '../../shared/restaurant-card.component'
       </div>
 
       @if (loading()) {
-        <div class="flex justify-center py-10"><mat-spinner></mat-spinner></div>
+        <app-skeleton-cards class="mt-8 block"></app-skeleton-cards>
       } @else if (error()) {
         <mat-card class="tc-card mt-8 border-l-4 !border-l-tc-red">
           <mat-card-content>
@@ -96,6 +103,7 @@ export class HomeComponent implements OnInit {
   private readonly router = inject(Router);
 
   readonly query = new FormControl('');
+  readonly suggestions = ['Sfax', 'Tunis', 'Pizza', 'Couscous', 'Instagram'];
   readonly loading = signal(true);
   readonly error = signal(false);
   readonly complaints = signal<Complaint[]>([]);
@@ -140,6 +148,11 @@ export class HomeComponent implements OnInit {
 
   goSearch(): void {
     void this.router.navigate(['/search'], { queryParams: { q: this.query.value?.trim() || undefined } });
+  }
+
+  goSearchTerm(term: string): void {
+    this.query.setValue(term);
+    void this.router.navigate(['/search'], { queryParams: { q: term } });
   }
 
   private setStat(index: number, value: string): void {

@@ -14,14 +14,16 @@ import { Restaurant } from '../../core/models/models';
 import { RestaurantService } from '../../core/services/restaurant.service';
 import { SeoService } from '../../core/services/seo.service';
 import { TranslateModule } from '@ngx-translate/core';
+import { MatIconModule } from '@angular/material/icon';
 import { RestaurantCardComponent } from '../../shared/restaurant-card.component';
+import { SkeletonCardsComponent } from '../../shared/skeleton-cards.component';
 
 @Component({
   selector: 'app-restaurant-list',
   standalone: true,
   imports: [
     ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule,
-    MatPaginatorModule, MatProgressSpinnerModule, MatSelectModule, RestaurantCardComponent, TranslateModule,
+    MatPaginatorModule, MatProgressSpinnerModule, MatSelectModule, MatIconModule, RestaurantCardComponent, SkeletonCardsComponent, TranslateModule,
   ],
   template: `
     <section class="mx-auto max-w-6xl px-4 py-8">
@@ -64,11 +66,15 @@ import { RestaurantCardComponent } from '../../shared/restaurant-card.component'
       </form>
 
       @if (loading()) {
-        <div class="flex justify-center py-12"><mat-spinner></mat-spinner></div>
+        <app-skeleton-cards class="mt-6 block"></app-skeleton-cards>
       } @else if (error()) {
         <mat-card class="tc-card mt-6"><mat-card-content>{{ 'common.backendDown' | translate }}</mat-card-content></mat-card>
       } @else if (!restaurants().length) {
-        <p class="mt-8 text-stone-600 dark:text-stone-300">Aucun restaurant ne correspond à ces filtres.</p>
+        <div class="mt-10 flex flex-col items-center gap-2 text-center">
+          <mat-icon class="text-5xl text-stone-300">search_off</mat-icon>
+          <p class="text-stone-600 dark:text-stone-300">Aucun restaurant ne correspond à ces filtres.</p>
+          <button mat-stroked-button color="primary" (click)="resetFilters()">Réinitialiser les filtres</button>
+        </div>
       } @else {
         <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           @for (r of restaurants(); track r.id) { <app-restaurant-card [restaurant]="r"></app-restaurant-card> }
@@ -125,6 +131,10 @@ export class RestaurantListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+  }
+
+  resetFilters(): void {
+    this.filters.reset({ q: '', ville: '', cuisine: '', minNote: '' });
   }
 
   onPage(event: PageEvent): void {
