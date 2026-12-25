@@ -11,6 +11,7 @@ import org.springframework.data.jpa.domain.Specification;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface VendorRepository extends JpaRepository<OnlineVendor, UUID>, JpaSpecificationExecutor<OnlineVendor> {
@@ -44,6 +45,8 @@ public interface VendorRepository extends JpaRepository<OnlineVendor, UUID>, Jpa
     }
 
     List<OnlineVendor> findByOwnerIdOrderByNomAsc(UUID ownerId);
+
+    Optional<OnlineVendor> findFirstByNomIgnoreCaseAndPlateforme(String nom, VendorPlateforme plateforme);
 
     long countByVerificationDemandeeTrue();
 

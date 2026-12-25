@@ -204,3 +204,21 @@ mat-card.tc-card:hover {
 html {
   scroll-behavior: smooth;
 }
+
+// Bouton d'upload photo stylisé (formulaires de réclamation)
+input[type='file']::file-selector-button {
+  border: 1.5px solid #e70013;
+  color: #e70013;
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+input[type='file']::file-selector-button:hover {
+  background: #e70013;
+  color: #fff;
+}

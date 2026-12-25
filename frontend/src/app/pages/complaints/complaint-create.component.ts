@@ -9,7 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import {
-  GOVERNORATS, PAYMENT_METHODS, PRODUCT_CATEGORIES, RESTAURANT_CATEGORIES,
+  GOVERNORATS, PAYMENT_METHODS, PRODUCT_CATEGORIES, RESTAURANT_CATEGORIES, VENDOR_PLATEFORMES,
 } from '../../core/constants/tunisia';
 import { OnlineVendor, Restaurant } from '../../core/models/models';
 import { ComplaintService } from '../../core/services/complaint.service';
@@ -38,7 +38,7 @@ type Mode = 'RESTAURANT' | 'PRODUIT';
         {{ mode() === 'PRODUIT' ? '(produit, captures de conversation, preuve de paiement…)' : '' }}.
       </p>
 
-      <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-4">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-700 dark:bg-stone-800 sm:p-6">
         @if (mode() === 'RESTAURANT') {
           <div class="flex flex-wrap gap-2" role="group" aria-label="Type de restaurant">
             <button mat-raised-button type="button" [color]="restaurantChoice() === 'EXISTANT' ? 'primary' : undefined" (click)="restaurantChoice.set('EXISTANT')">Restaurant existant</button>
@@ -76,13 +76,44 @@ type Mode = 'RESTAURANT' | 'PRODUIT';
             <p class="text-xs text-stone-500">La fiche sera créée automatiquement s'il n'existe pas encore (même nom + même ville = réutilisée).</p>
           }
         } @else {
-          <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Vendeur concerné (site, page Facebook/Instagram/TikTok/WhatsApp, boutique) *</mat-label>
-            <mat-select formControlName="vendorId">
-              @for (v of vendors(); track v.id) { <mat-option [value]="v.id">{{ v.nom }} — {{ v.plateforme }}</mat-option> }
-            </mat-select>
-            <mat-hint>Liste limitée aux 100 premiers vendeurs référencés. Fiche absente ? Crée-la d'abord via « Ajouter ma boutique ».</mat-hint>
-          </mat-form-field>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Type de vendeur">
+            <button mat-raised-button type="button" [color]="vendorChoice() === 'EXISTANT' ? 'primary' : undefined" (click)="vendorChoice.set('EXISTANT')">Vendeur existant</button>
+            <button mat-raised-button type="button" [color]="vendorChoice() === 'NOUVEAU' ? 'primary' : undefined" (click)="vendorChoice.set('NOUVEAU')">Nouveau vendeur (je saisis le nom)</button>
+          </div>
+          @if (vendorChoice() === 'EXISTANT') {
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Vendeur concerné (site, page Facebook/Instagram/TikTok/WhatsApp, boutique) *</mat-label>
+              <mat-select formControlName="vendorId">
+                @for (v of vendors(); track v.id) { <mat-option [value]="v.id">{{ v.nom }} — {{ v.plateforme }}</mat-option> }
+              </mat-select>
+              <mat-hint>Liste limitée aux 100 premiers vendeurs référencés.</mat-hint>
+            </mat-form-field>
+          } @else {
+            <div class="grid gap-4 sm:grid-cols-2">
+              <mat-form-field appearance="outline">
+                <mat-label>Nom de la page / boutique *</mat-label>
+                <input matInput formControlName="nouveauVendeurNom" placeholder="Ex. Boutique Sami, Sneakers TN…">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Plateforme *</mat-label>
+                <mat-select formControlName="nouveauVendeurPlateforme">
+                  @for (p of plateformes; track p.value) { <mat-option [value]="p.value">{{ p.label }}</mat-option> }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Ville</mat-label>
+                <mat-select formControlName="nouveauVendeurVille">
+                  <mat-option value="">—</mat-option>
+                  @for (g of governorates; track g) { <mat-option [value]="g">{{ g }}</mat-option> }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>URL (page/site, optionnel)</mat-label>
+                <input matInput formControlName="nouveauVendeurUrl" placeholder="https://www.facebook.com/…">
+              </mat-form-field>
+            </div>
+            <p class="text-xs text-stone-500">La fiche vendeur sera créée automatiquement si elle n'existe pas encore (même nom + plateforme = réutilisée).</p>
+          }
         }
 
         <div class="grid gap-4 sm:grid-cols-2">
@@ -198,7 +229,10 @@ export class ComplaintCreateComponent implements OnInit {
   private readonly snackBar = inject(MatSnackBar);
 
   readonly governorates = GOVERNORATS;
-  readonly restaurantChoice = signal<'EXISTANT' | 'NOUVEAU'>('EXISTANT');
+  readonly plateformes = VENDOR_PLATEFORMES;
+  // Choix utilisateur par défaut : saisir le nom soi-même (restaurant / vendeur que je veux)
+  readonly restaurantChoice = signal<'EXISTANT' | 'NOUVEAU'>('NOUVEAU');
+  readonly vendorChoice = signal<'EXISTANT' | 'NOUVEAU'>('NOUVEAU');
   readonly restaurantCategories = RESTAURANT_CATEGORIES;
   readonly productCategories = PRODUCT_CATEGORIES;
   readonly paymentMethods = PAYMENT_METHODS;
@@ -220,6 +254,10 @@ export class ComplaintCreateComponent implements OnInit {
     nouveauRestaurantAdresse: [''],
     nouveauRestaurantTelephone: [''],
     vendorId: [''],
+    nouveauVendeurNom: [''],
+    nouveauVendeurPlateforme: [''],
+    nouveauVendeurVille: [''],
+    nouveauVendeurUrl: [''],
     categorieResto: [''],
     categorieProduit: [''],
     note: [3, [Validators.required, Validators.min(1), Validators.max(5)]],
@@ -317,15 +355,13 @@ export class ComplaintCreateComponent implements OnInit {
         }, files).subscribe(this.createdHandlers());
       }
     } else {
-      if (!v.vendorId) return this.fail('Choisis le vendeur concerné.');
       if (!v.categorieProduit) return this.fail('Choisis une catégorie.');
       if (!v.produitNom.trim()) return this.fail('Indique le nom du produit acheté.');
       if (!v.modePaiement) return this.fail('Indique le mode de paiement.');
       if (v.vendeurContacte === '') return this.fail('Indique si tu as contacté le vendeur.');
       const contacte = v.vendeurContacte === 'true';
       if (contacte && !v.reponseVendeur.trim()) return this.fail('Décris la réponse obtenue du vendeur.');
-      this.complaintService.createProduct({
-        vendorId: v.vendorId,
+      const base = {
         categorieProduit: v.categorieProduit,
         note: v.note,
         description: v.description.trim(),
@@ -335,7 +371,21 @@ export class ComplaintCreateComponent implements OnInit {
         modePaiement: v.modePaiement,
         vendeurContacte: contacte,
         reponseVendeur: contacte ? v.reponseVendeur.trim() : undefined,
-      }, files).subscribe(this.createdHandlers());
+      };
+      if (this.vendorChoice() === 'EXISTANT') {
+        if (!v.vendorId) return this.fail('Choisis le vendeur concerné ou bascule sur « Nouveau vendeur ».');
+        this.complaintService.createProduct({ ...base, vendorId: v.vendorId }, files).subscribe(this.createdHandlers());
+      } else {
+        if (!v.nouveauVendeurNom.trim()) return this.fail('Saisis le nom de la page / boutique vendeur.');
+        if (!v.nouveauVendeurPlateforme) return this.fail('Choisis la plateforme du vendeur.');
+        this.complaintService.createProduct({
+          ...base,
+          nouveauVendeurNom: v.nouveauVendeurNom.trim(),
+          nouveauVendeurPlateforme: v.nouveauVendeurPlateforme,
+          nouveauVendeurVille: v.nouveauVendeurVille || undefined,
+          nouveauVendeurUrl: v.nouveauVendeurUrl.trim() || undefined,
+        }, files).subscribe(this.createdHandlers());
+      }
     }
   }
 

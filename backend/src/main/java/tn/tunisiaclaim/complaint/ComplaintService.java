@@ -126,8 +126,29 @@ public class ComplaintService {
             throw BusinessException.badRequest("Si tu as contacté le vendeur, décris la réponse obtenue");
         }
 
-        OnlineVendor vendor = vendorRepository.findById(req.vendorId())
-                .orElseThrow(() -> new ResourceNotFoundException("Vendeur", req.vendorId()));
+        OnlineVendor vendor;
+        if (req.vendorId() != null) {
+            vendor = vendorRepository.findById(req.vendorId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Vendeur", req.vendorId()));
+        } else {
+            if (req.nouveauVendeurNom() == null || req.nouveauVendeurNom().isBlank()
+                    || req.nouveauVendeurPlateforme() == null) {
+                throw BusinessException.badRequest("Choisis un vendeur existant ou saisis le nom et la plateforme du nouveau vendeur");
+            }
+            String cleanNom = req.nouveauVendeurNom().trim();
+            vendor = vendorRepository
+                    .findFirstByNomIgnoreCaseAndPlateforme(cleanNom, req.nouveauVendeurPlateforme())
+                    .orElseGet(() -> {
+                        OnlineVendor nouveau = new OnlineVendor();
+                        nouveau.setNom(cleanNom);
+                        nouveau.setPlateforme(req.nouveauVendeurPlateforme());
+                        nouveau.setVille(req.nouveauVendeurVille() != null && !req.nouveauVendeurVille().isBlank()
+                                ? req.nouveauVendeurVille().trim() : null);
+                        nouveau.setUrl(req.nouveauVendeurUrl() != null && !req.nouveauVendeurUrl().isBlank()
+                                ? req.nouveauVendeurUrl().trim() : null);
+                        return vendorRepository.save(nouveau);
+                    });
+        }
 
         Complaint complaint = new Complaint();
         complaint.setUser(author);
